@@ -244,14 +244,22 @@ class AgentLoop:
         self._running = False
         logger.info("Agent loop stopping")
     
-    async def _process_message(self, msg: InboundMessage, session_key: str | None = None) -> OutboundMessage | None:
+    async def _process_message(
+        self,
+        msg: InboundMessage,
+        session_key: str | None = None,
+        extra_system_prompt: str | None = None,
+        extra_env: dict[str, str] | None = None,
+    ) -> OutboundMessage | None:
         """
         Process a single inbound message.
-        
+
         Args:
             msg: The inbound message to process.
             session_key: Override session key (used by process_direct).
-        
+            extra_system_prompt: Optional text appended to system prompt (multi-tenant).
+            extra_env: Optional env vars scoped to this request's tool calls.
+
         Returns:
             The response message, or None if no response needed.
         """
@@ -296,8 +304,9 @@ class AgentLoop:
             media=msg.media if msg.media else None,
             channel=msg.channel,
             chat_id=msg.chat_id,
+            extra_system_prompt=extra_system_prompt,
         )
-        final_content, tools_used = await self._run_agent_loop(initial_messages)
+        final_content, tools_used = await self._run_agent_loop(initial_messages, extra_env=extra_env)
 
         if final_content is None:
             final_content = "I've completed processing but have no response to give."
@@ -451,26 +460,39 @@ Respond with ONLY valid JSON, no markdown fences."""
         session_key: str = "cli:direct",
         channel: str = "cli",
         chat_id: str = "direct",
+        extra_system_prompt: str | None = None,
+        extra_env: dict[str, str] | None = None,
     ) -> str:
         """
-        Process a message directly (for CLI or cron usage).
-        
+        Process a message directly (for CLI, cron, or HTTP API usage).
+
         Args:
             content: The message content.
             session_key: Session identifier (overrides channel:chat_id for session lookup).
             channel: Source channel (for tool context routing).
             chat_id: Source chat ID (for tool context routing).
-        
+            extra_system_prompt: Optional text appended to system prompt (multi-tenant).
+            extra_env: Optional env vars scoped to this request's tool calls.
+
         Returns:
             The agent's response.
         """
         await self._connect_mcp()
+        if extra_env:
+            env_keys = ", ".join(extra_env.keys())
+            logger.debug(f"process_direct: extra_env keys: {env_keys}")
+
         msg = InboundMessage(
             channel=channel,
             sender_id="user",
             chat_id=chat_id,
             content=content
         )
-        
-        response = await self._process_message(msg, session_key=session_key)
+
+        response = await self._process_message(
+            msg,
+            session_key=session_key,
+            extra_system_prompt=extra_system_prompt,
+            extra_env=extra_env,
+        )
         return response.content if response else ""
