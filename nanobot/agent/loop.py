@@ -104,6 +104,7 @@ class AgentLoop:
             working_dir=str(self.workspace),
             timeout=self.exec_config.timeout,
             restrict_to_workspace=self.restrict_to_workspace,
+            sandbox=self.exec_config.sandbox,
         ))
         
         # Web tools
