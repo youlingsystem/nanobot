@@ -146,20 +146,33 @@ class AgentLoop:
             if isinstance(cron_tool, CronTool):
                 cron_tool.set_context(channel, chat_id)
 
-    async def _run_agent_loop(self, initial_messages: list[dict]) -> tuple[str | None, list[str]]:
+    async def _run_agent_loop(
+        self,
+        initial_messages: list[dict],
+        extra_env: dict[str, str] | None = None,
+    ) -> tuple[str | None, list[str]]:
         """
         Run the agent iteration loop.
 
         Args:
             initial_messages: Starting messages for the LLM conversation.
+            extra_env: Optional per-request env vars passed to tool calls.
 
         Returns:
             Tuple of (final_content, list_of_tools_used).
         """
+        import os
+
         messages = initial_messages
         iteration = 0
         final_content = None
         tools_used: list[str] = []
+
+        # Build merged env once: inherit process env + overlay per-request vars.
+        # This avoids mutating os.environ (unsafe for concurrent requests).
+        merged_env: dict[str, str] | None = None
+        if extra_env:
+            merged_env = {**os.environ, **extra_env}
 
         while iteration < self.max_iterations:
             iteration += 1
@@ -193,7 +206,9 @@ class AgentLoop:
                     tools_used.append(tool_call.name)
                     args_str = json.dumps(tool_call.arguments, ensure_ascii=False)
                     logger.info(f"Tool call: {tool_call.name}({args_str[:200]})")
-                    result = await self.tools.execute(tool_call.name, tool_call.arguments)
+                    result = await self.tools.execute(
+                        tool_call.name, tool_call.arguments, env=merged_env
+                    )
                     messages = self.context.add_tool_result(
                         messages, tool_call.id, tool_call.name, result
                     )
