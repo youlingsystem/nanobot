@@ -195,10 +195,17 @@ class ProvidersConfig(BaseModel):
     openai_codex: ProviderConfig = Field(default_factory=ProviderConfig)  # OpenAI Codex (OAuth)
 
 
+class HTTPAPIConfig(BaseModel):
+    """HTTP API channel configuration."""
+    enabled: bool = False
+    auth_token: str = ""  # Bearer token (empty = no auth)
+
+
 class GatewayConfig(BaseModel):
     """Gateway/server configuration."""
     host: str = "0.0.0.0"
     port: int = 18790
+    api: HTTPAPIConfig = Field(default_factory=HTTPAPIConfig)
 
 
 class WebSearchConfig(BaseModel):
