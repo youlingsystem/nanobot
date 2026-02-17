@@ -129,6 +129,7 @@ To recall past events, grep {workspace_path}/memory/HISTORY.md"""
         media: list[str] | None = None,
         channel: str | None = None,
         chat_id: str | None = None,
+        extra_system_prompt: str | None = None,
     ) -> list[dict[str, Any]]:
         """
         Build the complete message list for an LLM call.
@@ -140,6 +141,8 @@ To recall past events, grep {workspace_path}/memory/HISTORY.md"""
             media: Optional list of local file paths for images/media.
             channel: Current channel (telegram, feishu, etc.).
             chat_id: Current chat/user ID.
+            extra_system_prompt: Optional text appended to the system prompt
+                for per-request customization (multi-tenant embedding).
 
         Returns:
             List of messages including system prompt.
@@ -150,6 +153,8 @@ To recall past events, grep {workspace_path}/memory/HISTORY.md"""
         system_prompt = self.build_system_prompt(skill_names)
         if channel and chat_id:
             system_prompt += f"\n\n## Current Session\nChannel: {channel}\nChat ID: {chat_id}"
+        if extra_system_prompt:
+            system_prompt += f"\n\n{extra_system_prompt}"
         messages.append({"role": "system", "content": system_prompt})
 
         # History
