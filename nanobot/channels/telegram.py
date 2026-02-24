@@ -398,16 +398,10 @@ class TelegramChannel(BaseChannel):
                     original_name,
                 )
 
-                # Save to workspace/media/telegram/<chat_id>/<date>/
+                # Save to ~/.nanobot/media/telegram/<chat_id>/<date>/
                 date_part = datetime.now().strftime("%Y-%m-%d")
                 media_dir = (
-                    Path.home()
-                    / ".nanobot"
-                    / "workspace"
-                    / "media"
-                    / "telegram"
-                    / str(chat_id)
-                    / date_part
+                    Path.home() / ".nanobot" / "media" / "telegram" / str(chat_id) / date_part
                 )
                 media_dir.mkdir(parents=True, exist_ok=True)
 
