@@ -293,11 +293,14 @@ If you prefer to configure manually, add the following to `~/.nanobot/config.jso
     "discord": {
       "enabled": true,
       "token": "YOUR_BOT_TOKEN",
-      "allowFrom": ["YOUR_USER_ID"]
+      "allowFrom": ["YOUR_USER_ID"],
+      "allowBotMessages": true
     }
   }
 }
 ```
+
+- `allowBotMessages` defaults to `true`. In this mode, Discord replies only when the bot is pinged (`@bot`) by any sender (human or bot). Set it to `false` to disable bot-authored messages and allow normal non-mention flow for human senders.
 
 **5. Invite the bot**
 - OAuth2 → URL Generator
