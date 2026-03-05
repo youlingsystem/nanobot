@@ -293,6 +293,7 @@ class WebToolsConfig(Base):
 
     proxy: str | None = None  # HTTP/SOCKS5 proxy URL, e.g. "http://127.0.0.1:7890" or "socks5://127.0.0.1:1080"
     search: WebSearchConfig = Field(default_factory=WebSearchConfig)
+    isActive: bool = Field(default_factory=bool)
 
 
 class ExecToolConfig(Base):
@@ -303,13 +304,15 @@ class ExecToolConfig(Base):
 
 
 class MCPServerConfig(Base):
-    """MCP server connection configuration (stdio or HTTP)."""
+    """MCP server connection configuration (stdio or sse or HTTP)."""
 
     command: str = ""  # Stdio: command to run (e.g. "npx")
     args: list[str] = Field(default_factory=list)  # Stdio: command arguments
     env: dict[str, str] = Field(default_factory=dict)  # Stdio: extra env vars
     url: str = ""  # HTTP: streamable HTTP endpoint URL
-    headers: dict[str, str] = Field(default_factory=dict)  # HTTP: Custom HTTP Headers
+    headers: dict[str, str] = Field(default_factory=dict)
+    tp: str = Field(alias='type', default='stdio')  # "stdio" or "sse" or "http"
+    isActive: bool = False # Whether to enable this server
     tool_timeout: int = 30  # Seconds before a tool call is cancelled
 
 
